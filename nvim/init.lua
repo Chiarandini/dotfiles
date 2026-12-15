@@ -1,4 +1,4 @@
--- noethervim-template-version: 2
+-- noethervim-template-version: 4
 -- NoetherVim user config template.
 -- Copy this file to ~/.config/nvim/init.lua
 --
@@ -8,52 +8,68 @@
 --   cp /path/to/NoetherVim/init.lua.example ~/.config/nvim/init.lua
 --   nvim
 --
--- Personal overrides go in lua/user/ — see :help noethervim-user-config.
+-- This file is just the lazy.nvim bootstrap.  All personal configuration
+-- (colorscheme, statusline style, bundle settings, etc.) lives in
+-- lua/user/config.lua -- see :help noethervim-user-config.  The fastest
+-- way to scaffold one is `:NoetherVim templates` (also bound to
+-- SearchLeader+ct, default <Space>ct): pick a template, press <C-y>,
+-- and the file is stamped into lua/user/ with a diff prompt first.
 -- To debug without your overrides:  NOETHERVIM_NO_USER=1 nvim
 
+-- Feel free to delete any comments if they feel like they overcrowd your init.lua
 
--- vim.g.noethervim_dashboard = false
-
--- ── 1. Leaders — must come before lazy.nvim loads ──────────────────────────
+-- ── 1. Leaders -- must come before lazy.nvim loads ──────────────────────────
 -- Plugins register keymaps at spec-load time using these globals.
 
-vim.g.mapleader         = "\\"       -- <Leader>  — global actions
-vim.g.maplocalleader    = ","        -- <LocalLeader> — filetype actions
-vim.g.mapsearchleader = "<space>"    -- search/navigation prefix (default: <Space>)
+vim.g.mapleader         = "\\"       -- <Leader>: global actions
+vim.g.maplocalleader    = ","        -- <LocalLeader>: filetype actions
+vim.g.mapsearchleader   = "<space>"  -- search/navigation prefix (default: <Space>)
+
+-- Enabling a bundle is how you ask for the tools it drives: the formatter,
+-- linter and debug adapter it names are fetched through Mason, the same way
+-- its language server already was, and treesitter parsers are installed as
+-- files need them. Uncomment to decline, and install those yourself (see
+-- :help noethervim-auto-install).
+-- vim.g.noethervim_auto_install = false
 
 -- ── 2. Bootstrap lazy.nvim and NoetherVim ─────────────────────────────────
--- Both must be on the rtp BEFORE lazy.setup() so that
--- `import = "noethervim.plugins"` resolves on first launch.
+-- Clone both so they are on the runtime path before lazy.setup() runs.
+-- Nothing else can install lazy.nvim, and NoetherVim has to be present for
+-- the require() a few lines below to work on a first launch.
+
+-- Clone `url` to `path` unless it is already there. Nothing below runs
+-- without both, so a clone that fails (offline, GitHub unreachable) stops
+-- here with git's message.
+local function clone(url, path, branch)
+	if vim.uv.fs_stat(path) then return end
+	local cmd = { "git", "clone", "--filter=blob:none", url, path }
+	if branch then table.insert(cmd, 4, "--branch=" .. branch) end
+	local out = vim.fn.system(cmd)
+	if vim.v.shell_error ~= 0 then
+		vim.api.nvim_echo({
+			{ "Failed to clone " .. url .. ":\n", "ErrorMsg" },
+			{ out, "WarningMsg" },
+			{ "\nCheck the connection and start Neovim again. Press any key to exit." },
+		}, true, {})
+		if #vim.api.nvim_list_uis() > 0 then vim.fn.getchar() end
+		os.exit(1)
+	end
+end
 
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not vim.uv.fs_stat(lazypath) then
-	vim.fn.system({
-		"git", "clone", "--filter=blob:none",
-		"https://github.com/folke/lazy.nvim.git",
-		"--branch=stable",
-		lazypath,
-	})
-end
+clone("https://github.com/folke/lazy.nvim.git", lazypath, "stable")
 vim.opt.rtp:prepend(lazypath)
 
--- Dev mode: if vim.g.noethervim_dev is set (see ~/.config/noethervim/init.lua),
--- use the local working tree instead of cloning from GitHub.
-local noethervim_dev = vim.g.noethervim_dev and vim.fn.expand(vim.g.noethervim_dev)
-local noethervimpath = noethervim_dev or (vim.fn.stdpath("data") .. "/lazy/NoetherVim")
-if not noethervim_dev and not vim.uv.fs_stat(noethervimpath) then
-	vim.fn.system({
-		"git", "clone", "--filter=blob:none",
-		"https://github.com/Chiarandini/NoetherVim.git",
-		noethervimpath,
-	})
-end
+-- With vim.g.noethervim_dev set to a checkout (before this file runs),
+-- NoetherVim loads from that checkout instead of the clone.
+local dev = vim.g.noethervim_dev and vim.fn.expand(vim.g.noethervim_dev)
+local noethervimpath = dev or (vim.fn.stdpath("data") .. "/lazy/NoetherVim")
+if not dev then clone("https://github.com/Chiarandini/NoetherVim.git", noethervimpath) end
 vim.opt.rtp:prepend(noethervimpath)
 
--- Route lazy.nvim's startup notifications through `vim.notify` after
--- VimEnter so a stale bundle import in the spec below -- or any other
--- error lazy emits while resolving the spec -- surfaces as a snacks
--- toast instead of an ErrorMsg on the cmdline (which fires the
--- hit-enter prompt on top of the dashboard).
+-- Show startup errors (e.g. a bundle import below that no longer exists) as
+-- a notification after startup, rather than a cmdline error that stops on a
+-- "Press ENTER" prompt.
 require("noethervim.util").buffer_notify()
 
 -- ── 3. Start NoetherVim ────────────────────────────────────────────────────
@@ -64,90 +80,87 @@ require("lazy").setup({
 
 		-- ── Distro core ──────────────────────────────────────────────────
 		-- Installs NoetherVim as a lazy plugin and imports all core plugins.
-		-- Update with :Lazy update (or :Lazy sync).
-		-- In dev mode (vim.g.noethervim_dev set), uses dir= instead of repo URL.
-		vim.tbl_extend("force",
-			noethervim_dev
-				and { dir = noethervim_dev, name = "NoetherVim" }
-				or  { "Chiarandini/NoetherVim" },
-			{
-				import = "noethervim.plugins",
-				-- All user-facing options live in lua/user/config.lua.
-				config = function() require("noethervim").setup() end,
-			}
-		),
+		-- Update with :Lazy update (or :Lazy sync). All user-facing options
+		-- (colorscheme, statusline, bundle settings, etc.) live in
+		-- lua/user/config.lua.
+		dev and { dir = dev, name = "NoetherVim", import = "noethervim.core" }
+			or { "Chiarandini/NoetherVim", import = "noethervim.core" },
 
 		-- ── Bundles (opt-in) ─────────────────────────────────────────────
-		-- Uncomment the bundles you want. Full list: lua/noethervim/bundles/
+		-- Uncomment the bundles you want.  Each import string maps to a
+		-- file inside the cloned distribution:
+		--   noethervim.bundles.<category>.<name>
+		--   -> ~/.local/share/nvim/lazy/NoetherVim/lua/noethervim/bundles/<category>/<name>.lua
+		-- Press SearchLeader + cb (default <space>cb) to browse bundles and
+		-- their descriptions; <CR> on an entry opens that file.
 
-		-- Languages
-		{ import = "noethervim.bundles.languages.rust" },        -- rustaceanvim (beyond plain rust-analyzer)
-		-- { import = "noethervim.bundles.languages.go" },          -- go.nvim (test gen, struct tags, fill struct)
-		-- { import = "noethervim.bundles.languages.java" },        -- nvim-jdtls (proper Java LSP support)
-		{ import = "noethervim.bundles.languages.python" },      -- venv-selector (virtual environment switching)
-		{ import = "noethervim.bundles.languages.latex" },       -- VimTeX + snippets/textobjects
-		{ import = "noethervim.bundles.languages.web-dev" },     -- JS/TS template string + color preview
+		-- languages/
+		-- { import = "noethervim.bundles.languages.c-cpp" },        -- clangd + codelldb (C and C++)
+		{ import = "noethervim.bundles.languages.rust" },         -- rustaceanvim (beyond plain rust-analyzer)
+		-- { import = "noethervim.bundles.languages.go" },           -- go.nvim (test gen, struct tags, fill struct)
+		-- { import = "noethervim.bundles.languages.java" },         -- nvim-jdtls (proper Java LSP support)
+		{ import = "noethervim.bundles.languages.python" },       -- venv-selector (virtual environment switching)
+		{ import = "noethervim.bundles.languages.latex" },        -- VimTeX + snippets/textobjects
+		{ import = "noethervim.bundles.languages.web-dev" },      -- JS/TS template string + color preview
 
-		-- Tools
-		{ import = "noethervim.bundles.tools.debug" },       -- nvim-dap + UI (Python, Lua, JS/TS, Go)
-		{ import = "noethervim.bundles.tools.test" },        -- neotest test runner
-		{ import = "noethervim.bundles.tools.repl" },        -- iron.nvim REPL
-		{ import = "noethervim.bundles.tools.task-runner" }, -- overseer + compiler.nvim
-		-- { import = "noethervim.bundles.tools.database" },    -- vim-dadbod + UI + SQL completion
-		-- { import = "noethervim.bundles.tools.http" },        -- kulala.nvim HTTP/REST client
-		{ import = "noethervim.bundles.tools.git" },         -- Fugit2, diffview, git-conflict
-		{ import = "noethervim.bundles.tools.nvim-dev" },
-		-- { import = "noethervim.bundles.tools.ai" },          -- CodeCompanion (needs ANTHROPIC_API_KEY)
-		-- { import = "noethervim.bundles.tools.refactoring" }, -- extract function/variable/block
+		-- tools/
+		{ import = "noethervim.bundles.tools.debug" },         -- nvim-dap + UI (language adapters come from the language bundles)
+		{ import = "noethervim.bundles.tools.test" },          -- neotest (language adapters come from the language bundles)
+		{ import = "noethervim.bundles.tools.repl" },          -- iron.nvim REPL
+		{ import = "noethervim.bundles.tools.task-runner" },   -- overseer + compiler.nvim
+		-- { import = "noethervim.bundles.tools.database" },      -- vim-dadbod + UI + SQL completion
+		-- { import = "noethervim.bundles.tools.http" },          -- kulala.nvim HTTP/REST client
+		{ import = "noethervim.bundles.tools.git" },           -- Fugit2, diffview, git-conflict
+		-- { import = "noethervim.bundles.tools.ai" },            -- CodeCompanion (needs ANTHROPIC_API_KEY)
+		-- { import = "noethervim.bundles.tools.refactoring" },   -- extract function/variable/block
+		{ import = "noethervim.bundles.tools.octo" },         -- GitHub PRs/issues (needs gh CLI)
+		{ import = "noethervim.bundles.tools.nvim-dev" },     -- StartupTime, Luapad, vimls (config-dev)
+		{ import = "noethervim.bundles.tools.named-sessions" }, -- named sessions, :SaveSession
+		{ import = "noethervim.bundles.tools.trouble" },     -- trouble.nvim diagnostics panel
 
-		-- Navigation & editing
-		-- { import = "noethervim.bundles.navigation.harpoon" },     -- fast per-project file marks
-		-- { import = "noethervim.bundles.navigation.flash" },       -- enhanced f/t and / motions
-		{ import = "noethervim.bundles.navigation.yanky" },
-		{ import = "noethervim.bundles.navigation.projects" },    -- project switcher (snacks.picker)
-		{ import = "noethervim.bundles.navigation.editing-extras" }, -- argmark + comment boxes
+		-- editing/
+		{ import = "noethervim.bundles.editing.comment-box" }, -- comment boxes
 
-		-- Writing & notes
+		-- navigation/
+		-- { import = "noethervim.bundles.navigation.harpoon" },        -- fast per-project file marks
+		-- { import = "noethervim.bundles.navigation.flash" },          -- enhanced f/t and / motions
+		-- { import = "noethervim.bundles.navigation.fff" },            -- fff for a project's files and grep
+		--   lighter alternative: drop yorickpeterse/nvim-jump into user/plugins/
+		{ import = "noethervim.bundles.navigation.projects" },       -- project switcher (snacks.picker)
+		{ import = "noethervim.bundles.navigation.argmark" },        -- arglist editor and keys
+		{ import = "noethervim.bundles.navigation.yanky" },          -- yank ring (<C-p>/<C-n> after paste)
+
+		-- writing/
 		{ import = "noethervim.bundles.writing.markdown" },    -- render, preview, tables, math, image paste
 		{ import = "noethervim.bundles.writing.obsidian" },    -- Obsidian vault (also enable markdown bundle)
 		-- { import = "noethervim.bundles.writing.neorg" },       -- .norg wiki / note-taking
-		{ import = "noethervim.bundles.writing.wrapsearch" },  -- / and ? match across hard wraps
-		{ import = "noethervim.bundles.writing.zotero" },      -- Zotero citation picker (needs Zotero + Better BibTeX)
+		{ import = "noethervim.bundles.writing.wrapsearch" },  -- make / and ? match across hard wraps
+		{ import = "noethervim.bundles.writing.zotero" },      -- Zotero citation picker (tex, md, quarto, typst, org)
 
-		-- Terminal & environment
+		-- terminal/
 		{ import = "noethervim.bundles.terminal.better-term" }, -- named terminal windows
 		-- { import = "noethervim.bundles.terminal.tmux" },        -- tmux window naming
-		-- ^ deliberately left off. only-tmux.nvim renames the tmux window from
-		--   the nvim session, which fights the naming in ~/.config/tmux/tmux.conf,
-		--   and vim-tmux-navigator is inert because that setup has no tmux panes.
 		-- { import = "noethervim.bundles.terminal.remote-dev" },  -- distant.nvim SSH editing
 
-		-- UI & appearance
-		-- { import = "noethervim.bundles.ui.colorscheme" }, -- 10 popular themes + persistence
-		{ import = "noethervim.bundles.ui.eye-candy" },   -- animations, scrollbar, block display
+		-- ui/
+		-- { import = "noethervim.bundles.ui.colorscheme" }, -- 9 themes beyond the shipped gruvbox
+		{ import = "noethervim.bundles.ui.eye-candy" },   -- animations, scrollbar
 		{ import = "noethervim.bundles.ui.minimap" },     -- sidebar minimap
 		{ import = "noethervim.bundles.ui.helpview" },    -- rendered :help pages
-		{ import = "noethervim.bundles.ui.tableaux" },    -- 31 mathematical dashboard scenes for snacks.nvim
+		{ import = "noethervim.bundles.ui.tableaux" },    -- noethervim-tableaux -- animated math dashboard scenes
 
-		-- Practice & utilities
+		-- practice/
+		{ import = "noethervim.bundles.practice.training" },     -- vim-be-good, speedtyper, typr
 		{ import = "noethervim.bundles.practice.presentation" }, -- presenting.nvim + showkeys
-		{ import = "noethervim.bundles.tools.octo" },
-		{ import = "noethervim.bundles.practice.training" },  -- vim-be-good, speedtyper, typr
-		-- { import = "noethervim.bundles.practice.hardtime" },    -- motion habit trainer
+		-- { import = "noethervim.bundles.practice.hardtime" },     -- motion habit trainer
 
-		-- ── Dev-only bundles (loaded only under `nvdn` / vim.g.noethervim_dev) ──
-		-- These ride along when you're testing against the local NoetherVim
-		-- checkout, but stay off in the production `nvim` config. A missing
-		-- bundle (e.g. typst, only present on feat/typst-bundle) surfaces as
-		-- a post-VimEnter snacks toast thanks to `buffer_notify()` above --
-		-- no hit-enter prompt on the dashboard.
+		-- ── Dev-only bundles ─────────────────────────────────────────────
+		-- Loaded only with vim.g.noethervim_dev set (the ~/.config/noethervim
+		-- wrapper), so unreleased bundles stay out of the production config.
 		(function()
-			if not noethervim_dev then return {} end
+			if not dev then return {} end
 			return {
-				-- { import = "noethervim.bundles.practice.training" },  -- vim-be-good, speedtyper, typr
-				-- { import = "noethervim.bundles.typst" },              -- only on feat/typst-bundle branch
-				-- smart-actions is no longer a bundle: the whole spec now
-				-- lives in lua/user/plugins/smart-actions-dev.lua.
+				-- { import = "noethervim.bundles.typst" },  -- only on feat/typst-bundle branch
 			}
 		end)(),
 
@@ -155,33 +168,40 @@ require("lazy").setup({
 		-- Drop .lua files in lua/user/plugins/ to add new plugins or
 		-- override existing plugin opts.  See templates/user/plugins/example.lua.
 		-- Skipped when NOETHERVIM_NO_USER is set, vim.g.noethervim_no_user is
-		-- true, or lua/user/plugins/ doesn't exist.
+		-- true, or lua/user/plugins/ holds no .lua file yet.
 		not vim.env.NOETHERVIM_NO_USER
 			and not vim.g.noethervim_no_user
-			and vim.uv.fs_stat(vim.fn.stdpath("config") .. "/lua/user/plugins")
+			and vim.fn.glob(vim.fn.stdpath("config") .. "/lua/user/plugins/**/*.lua") ~= ""
 			and { import = "user.plugins" } or nil,
 
 	},
 
-	---@diagnostic disable-next-line: assign-type-mismatch
-	dev = {
-		path = "~/programming/nvim-plugins/",
-	},
-	-- lazy-lock.json lives in your config dir (the default).
+	-- lazy-lock.json stores the version-number of each plugin.
+	-- It lives in your config dir (the default).
 	-- :Lazy update pins versions there; :Lazy restore reverts to them.
+
+	-- Local checkouts for specs with `dev = true` (smart-actions and friends).
+	-- A checkout in ~/git wins; a plugin with none there (the personal ones in
+	-- personal.lua, snacks-zotero) loads from ~/programming/nvim-plugins as
+	-- before, which is a link into ~/laptop-snapshot-pre-weekend.
+	dev = {
+		path = function(plugin)
+			local git = vim.fn.expand("~/git/") .. plugin.name
+			if vim.uv.fs_stat(git) then return git end
+			return vim.fn.expand("~/programming/nvim-plugins/") .. plugin.name
+		end,
+	},
 
 	install  = { colorscheme = { "gruvbox", "habamax" } },
 	checker  = { enabled = true },
 
 	performance = {
 		rtp = {
-			-- Keep the user config dir on the rtp after lazy's reset,
-			-- so that user.plugins and user.configs are importable.
-			paths = { vim.fn.stdpath("config") },
-			disabled_plugins = {
-				"gzip", "matchit", "matchparen", "netrwPlugin",
-				"tarPlugin", "tohtml", "zipPlugin",
-			},
+			-- `tutor` is deliberately absent: it defines `:Tutor`, which
+			-- NoetherVim's own lessons are delivered through. netrw, matchit
+			-- and matchparen are switched off by the plugins that replace
+			-- them (oil, vim-matchup), so disabling one brings Neovim's back.
+			disabled_plugins = { "gzip", "tarPlugin", "tohtml", "zipPlugin" },
 		},
 	},
 
