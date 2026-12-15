@@ -25,7 +25,22 @@ local postfix = require("luasnip.extras.postfix").postfix
 local types = require("luasnip.util.types")
 local parse = require("luasnip.util.parser").parse_snippet
 
+-- The visual selection as an editable insert node, or an empty one. To wrap
+-- text: select it, press <Tab> (LuaSnip cuts it), then type the trigger and
+-- <Tab> again.
+local function selection(_, parent)
+	local raw = parent.snippet.env.LS_SELECT_RAW
+	if #raw > 0 then return sn(nil, i(1, raw)) end
+	return sn(nil, i(1))
+end
+
 return {
+	-- `_` rather than `*` for italics: Prettier, which formats markdown on
+	-- <Leader>ff, rewrites `*x*` to `_x_` anyway.
+	s({ trig = "b", name = "bold", dscr = "**bold**, around the selection if any" },
+		fmta("**<>**", { d(1, selection) })),
+	s({ trig = "i", name = "italic", dscr = "_italic_, around the selection if any" },
+		fmta("_<>_", { d(1, selection) })),
 	s({
 		trig = "link",
 		name = "markdown_link",
