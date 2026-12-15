@@ -10,7 +10,7 @@
 
 local M = {}
 
--- The per-language run table lives in noethervim.util.run; run_current_file
+-- The per-language run table lives in noethervim.run; run_current_file
 -- reads it there so this config, <leader>rp and :RunCode cannot disagree.
 
 local general_managers = { "mise", "asdf" }
@@ -204,14 +204,14 @@ end
 
 --- Run the current file, or the project around it, in the archived layout.
 ---
---- What each language runs comes from `noethervim.util.run`, so this stays in
+--- What each language runs comes from `noethervim.run`, so this stays in
 --- step with <leader>rp and :RunCode instead of keeping a fourth copy of the
 --- table. Only the interpreter forms get the version-manager pass; a build
 --- tool invoked through its own project resolves itself.
 ---@param kind? "file"|"project"
 function M.run_current_file(kind)
 	kind = kind or "file"
-	local run = require("noethervim.util.run")
+	local run = require("noethervim.run")
 	local cmd, dir = run.command(kind, 0)
 	if not cmd or not dir then
 		vim.notify(("No %s runner for filetype: %s"):format(kind, vim.bo.filetype), vim.log.levels.WARN)

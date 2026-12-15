@@ -145,7 +145,7 @@ pcall(function()
 		if not ok then return nil end
 		local rec = status.current()
 		if not rec then return nil end
-		local palette = require("noethervim.util.palette").resolve()
+		local palette = require("noethervim.theme").palette()
 		return {
 			label    = rec.state == "pending" and "ai…" or "ai",
 			hl       = { fg = palette.purple or "#c678dd", bold = true },

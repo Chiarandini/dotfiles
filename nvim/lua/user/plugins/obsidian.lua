@@ -1,7 +1,6 @@
 return {
-	-- "obsidian-nvim/obsidian.nvim",
-	-- lazy = true,
-	-- opts = {
-	-- 	obsidian_vault = "~/Documents/vault/",
-	-- },
+	"obsidian-nvim/obsidian.nvim",
+	opts = {
+		workspaces = { { name = "vault", path = "~/Documents/vault/" } },
+	},
 }

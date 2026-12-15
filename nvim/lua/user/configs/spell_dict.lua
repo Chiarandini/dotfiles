@@ -42,7 +42,7 @@ local DIR_DICT = ".spell.utf-8.add"
 --- The inline fallback is the same rule, so plain `nvim` -- pinned to the
 --- released NoetherVim clone -- keeps working until util.spell.variants ships.
 local function variants(word)
-  local ok, spell = pcall(require, "noethervim.util.spell")
+  local ok, spell = pcall(require, "noethervim.profiles.spell")
   if ok and spell.variants then return spell.variants(word) end
   return { word, word .. "'s" }
 end
@@ -285,7 +285,9 @@ function M.setup()
   -- the full list rather than a half-built one.
   vim.api.nvim_create_autocmd("FileType", {
     group   = vim.api.nvim_create_augroup("user_spell_dict", { clear = true }),
-    pattern = vim.tbl_keys(require("noethervim.util.filetypes").writing),
+    pattern = vim.iter(require("noethervim.profiles").classes())
+      :filter(function(_, class) return class == "writing" end)
+      :map(function(ft) return ft end):totable(),
     callback = function(ev)
       vim.schedule(function()
         if not vim.api.nvim_buf_is_valid(ev.buf) then return end
