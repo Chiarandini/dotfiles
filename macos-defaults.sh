@@ -18,12 +18,13 @@ set -euo pipefail
 echo "==> Applying macOS defaults..."
 
 # ─── Key repeat ──────────────────────────────────────────────────────────────
-# Both values go below what System Settings exposes: the UI's fastest repeat is
-# KeyRepeat=2 and its shortest delay is InitialKeyRepeat=15.
-#   KeyRepeat=1         -> 15ms between repeats
+# Units are 15ms ticks, integers only. KeyRepeat=2 is the fastest System
+# Settings exposes; InitialKeyRepeat=12 goes below its shortest delay (15).
+#   KeyRepeat=2         -> 30ms between repeats
 #   InitialKeyRepeat=12 -> 180ms before repeating starts
-# Holding backspace to clear a line is what this is for.
-defaults write NSGlobalDomain KeyRepeat -int 1
+# Holding backspace to clear a line is what this is for. KeyRepeat=1 (15ms)
+# was tried and overshot: too fast to stop on the character you want.
+defaults write NSGlobalDomain KeyRepeat -int 2
 defaults write NSGlobalDomain InitialKeyRepeat -int 12
 
 # false => holding a key repeats it, instead of opening the accent picker.

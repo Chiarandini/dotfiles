@@ -201,7 +201,7 @@ want_default() {   # domain  key  expected  label
   else bad "$4: $2 is '${got:-unset}', expected '$3'" "run $DOTFILES_DIR/macos-defaults.sh"; fi
 }
 
-want_default NSGlobalDomain KeyRepeat                 1 "fast key repeat"
+want_default NSGlobalDomain KeyRepeat                 2 "fast key repeat"
 want_default NSGlobalDomain InitialKeyRepeat         12 "short repeat delay"
 want_default NSGlobalDomain ApplePressAndHoldEnabled  0 "hold-to-repeat, not accent picker"
 want_default com.apple.dock mru-spaces                0 "spaces do not auto-rearrange"
