@@ -194,3 +194,4 @@ export _ZO_DOCTOR=0
 eval "$(zoxide init zsh --cmd cd)"
 alias z=cd
 alias zi=cdi
+export PATH="$HOME/texlive/current/bin/universal-darwin:$PATH"
