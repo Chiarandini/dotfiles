@@ -22,38 +22,11 @@ vim.keymap.set("v", "D",  ":s/\\%V//g<left><left><left>", { desc = "delete in vi
 
 vim.keymap.set("v", "P",  '"*p', { desc = "delete in visual area" })
 
--- ── L: fold-peek with LSP hover fallback (personal) ───────────────────────
--- Core NoetherVim falls through to default L (last-visible-line) when the
--- cursor is not on a closed fold.  I prefer a styled LSP hover there.
-local function peek_or_hover()
-  local ok, ufo = pcall(require, "ufo")
-  if ok then
-    local winid = ufo.peekFoldedLinesUnderCursor()
-    if winid then
-      local bufnr = vim.api.nvim_win_get_buf(winid)
-      for _, k in ipairs({ "a", "i", "o", "A", "I", "O", "gd", "gR" }) do
-        vim.keymap.set("n", k, "<CR>" .. k, { noremap = false, buffer = bufnr })
-      end
-      return
-    end
-  end
+-- ── L: LSP hover (personal) ───────────────────────────────────────────────
+-- Vim's L (last line on screen) traded for a styled hover.
+vim.keymap.set("n", "L", function()
   vim.lsp.buf.hover({ border = "rounded", max_width = 80 })
-end
-
-local function bind_L()
-  vim.keymap.set("n", "L", peek_or_hover, { desc = "fold-peek / hover" })
-end
-
--- Ufo's lazy keys= spec rebinds L on load.  Rebind after LazyLoad so ours wins.
-vim.api.nvim_create_autocmd("User", {
-  pattern = "LazyLoad",
-  callback = function(args)
-    if args.data == "nvim-ufo" then
-      vim.schedule(bind_L)
-    end
-  end,
-})
-if package.loaded["ufo"] then vim.schedule(bind_L) end
+end, { desc = "hover" })
 
 -- Prevent gc from eating gcc (personal preference — gc is the builtin
 -- comment operator in Neovim 0.10+, but the timeout before gcc fires
@@ -121,8 +94,8 @@ vim.keymap.set("n", "<space>ev", "<cmd>e $MYVIMRC<cr>",         { desc = "edit v
 vim.keymap.set("n", "<space>ey", "<cmd>e ~/.yabairc<cr>",       { desc = "edit yabairc" })
 vim.keymap.set("n", "<space>ez", "<cmd>e ~/.zshrc<cr>",         { desc = "edit zshrc" })
 
-vim.keymap.set("n", "[n", "<cmd>set hlsearch<cr>",         { desc = "edit zshrc" })
-vim.keymap.set("n", "]n", "<cmd>set nohlsearch<cr>",         { desc = "edit zshrc" })
+vim.keymap.set("n", "[n", "<cmd>set hlsearch<cr>",         { desc = "search highlighting on" })
+vim.keymap.set("n", "]n", "<cmd>set nohlsearch<cr>",         { desc = "search highlighting off" })
 
 -- ── Personal config navigation ────────────────────────────────
 vim.keymap.set("n", "<space>cP", function()
