@@ -18,10 +18,10 @@ local get_visual_insert = helper.get_visual_insert_node
 local tex_utils = helper.tex_utils
 
 
-return
-{
+local replaces = require("noethervim.snippets").replaces
 
-},
+return
+{},
 {
 	s({trig = 'HRR', snippetType = 'autosnippet', name='Hirzebruch Riemann Roch'},
 		{

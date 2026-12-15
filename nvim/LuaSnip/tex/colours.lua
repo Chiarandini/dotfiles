@@ -23,6 +23,7 @@ local function colour(trig, name)
     }))
 end
 
+
 -- Returned as AUTOsnippets (second return value), which is what they were in
 -- the plugin: the workflow is select, <Tab>, type RED -- and a manual
 -- snippet would sit there waiting for a completion menu instead of firing.
