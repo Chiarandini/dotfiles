@@ -24,7 +24,7 @@ local conds = require("luasnip.extras.expand_conditions")
 local postfix = require("luasnip.extras.postfix").postfix
 local types = require("luasnip.util.types")
 local parse = require("luasnip.util.parser").parse_snippet
-local helper = require('user.utils.luasnip-helper-func')
+local helper = require('utils.luasnip-helper-func')
 local get_visual = helper.get_visual_node
 local get_visual_insert = helper.get_visual_insert_node
 

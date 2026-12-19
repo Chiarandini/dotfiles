@@ -117,7 +117,7 @@ function M.replay(entry)
 		},
 	})
 	task:start()
-	require("user.configs.overseer-layout").open_for_task(task)
+	require("configs.overseer-layout").open_for_task(task)
 end
 
 ---List archived entries for a cwd, newest-first.
@@ -223,7 +223,7 @@ end
 
 local function show_entry(entry)
 	local bufnr = load_log_buffer(entry)
-	require("user.configs.overseer-layout").show_output_buffer(bufnr)
+	require("configs.overseer-layout").show_output_buffer(bufnr)
 end
 
 local function build_items()

@@ -7,7 +7,7 @@ local i = ls.insert_node
 local f = ls.function_node
 local d = ls.dynamic_node
 local fmta = require("luasnip.extras.fmt").fmta
-local helper = require('user.utils.luasnip-helper-func')
+local helper = require('utils.luasnip-helper-func')
 local get_visual = helper.get_visual_node
 
 return {

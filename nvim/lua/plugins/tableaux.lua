@@ -9,7 +9,7 @@ return {
 	"Chiarandini/noethervim-tableaux",
 	-- dev = true,
 	opts = {
-		quotes = require("user.data.math_quotes"),
+		quotes = require("data.math_quotes"),
 		vault  = {
 			path      = "~/Documents/vault/",
 			today_cmd = ":ObsidianToday",

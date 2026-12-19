@@ -38,7 +38,7 @@ vim.schedule(function()
 end)
 
 -- zg (choose which dictionary a new word lands in) used to live here, tex-only.
--- It now covers every writing filetype: lua/user/configs/spell_dict.lua.
+-- It now covers every writing filetype: lua/configs/spell_dict.lua.
 
 -- Make :PDF sync as well as open.
 --

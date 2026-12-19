@@ -5,7 +5,7 @@ local obsidianTools = require("ObsidianTools")
 obsidianTools.setup(
 {
 	workspacePath = "~/Documents/vault/",
-	tagListsFile = vim.fn.stdpath("config") .. "/lua/user/configs/obsidian_tag_lists.lua",
+	tagListsFile = vim.fn.stdpath("config") .. "/lua/configs/obsidian_tag_lists.lua",
 }
 )
 

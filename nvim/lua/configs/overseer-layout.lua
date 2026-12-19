@@ -5,7 +5,7 @@
 --   │                         │  Panel (15%)   │
 --   └─────────────────────────┴────────────────┘
 --
--- Bound from user/keymaps.lua. Lives outside lua/user/plugins/ because
+-- Bound from lua/keymaps.lua. Lives outside lua/plugins/ because
 -- lazy.nvim's import of that directory is unreliable in this config.
 
 local M = {}

@@ -41,7 +41,7 @@ return {
 		dev = true,
 		dependencies = { "obsidian-nvim/obsidian.nvim" },
 		config = function()
-			require("user.configs.ObsidianTools")
+			require("configs.ObsidianTools")
 		end,
 	},
 
@@ -51,12 +51,12 @@ return {
 		lazy = false,
 		dev = true,
 		config = function()
-			require("user.configs.WebsiteTools")
+			require("configs.WebsiteTools")
 		end,
 	},
 
 	-- Telescope PDF browser: dropped 2026-04-23.
-	-- Already routed around via Snacks.picker.files in user/plugins/snacks.lua
+	-- Already routed around via Snacks.picker.files in lua/plugins/snacks.lua
 	-- (<space>fB). See NoetherVim dev-docs/telescope-removal-plan.md §3.1 for
 	-- the decision. Reinstate as snacks-pdf-browser.nvim if the PDF preview
 	-- (pdfinfo + pdftoppm) turns out to be missed.

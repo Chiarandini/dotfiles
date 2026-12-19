@@ -7,7 +7,7 @@ return {
 	},
 	completion = { style = "supertab" },
 	q_close = { oil = true },
-	-- The Obsidian vault is named in lua/user/plugins/obsidian.lua.
+	-- The Obsidian vault is named in lua/plugins/obsidian.lua.
 	-- snippets_disabled = {
 	-- 	  { ft = "tex", trigger = "-2>", owner = "NoetherVim-tex", file = "LuaSnip/tex/math.lua" },
 	-- }

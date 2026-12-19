@@ -17,7 +17,7 @@
 " fixes the upstream stale-socket abort in s:inverse_search_cmd_nvim.
 "
 " Lives in after/plugin/ so the command override runs after vimtex's plugin/
-" file has defined the original. See ftplugin/tex.lua and lua/user/options.lua
+" file has defined the original. See ftplugin/tex.lua and lua/options.lua
 " for the :PDF / forward-search half of this setup.
 
 if exists('g:loaded_vimtex_inverse_search_fix') | finish | endif

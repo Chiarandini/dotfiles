@@ -27,7 +27,7 @@ return {
 			-- "Cohomology" to "Cohom", and seventy more. The plugin ships
 			-- none, because that is a writing style rather than anything
 			-- LaTeX requires, so the vocabulary lives here.
-			ref_tag = require("user.configs.tex_ref_tag"),
+			ref_tag = require("configs.tex_ref_tag"),
 			-- Acronyms title-casing would otherwise render "Dvr", "Pid",
 			-- "Ufd". Only DVR was handled before, and only in the title;
 			-- PID and UFD were repaired in the generated label but not in

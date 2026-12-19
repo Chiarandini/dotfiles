@@ -33,7 +33,7 @@ return {
 			{
 				"<space>fdu",
 				function()
-					local dm = require("user.configs.dirmarks")
+					local dm = require("configs.dirmarks")
 					local cwd = dm.resolve("semester") or dm.resolve("university")
 					if not cwd then return end
 					Snacks.picker.files({ cwd = cwd, title = "University" })

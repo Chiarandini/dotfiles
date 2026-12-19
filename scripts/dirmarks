@@ -4,7 +4,7 @@
 #
 # THE single source of truth behind two front-ends that must never drift:
 #   • shell    `c`  (~/.config/zsh/functions.zsh)      — cd, then work
-#   • Neovim   `:C` (~/.config/nvim/lua/user/configs/dirmarks.lua) — nvim, then cd
+#   • Neovim   `:C` (~/.config/nvim/lua/configs/dirmarks.lua) — nvim, then cd
 # Both shell out to this script for every read and every mutation, so the
 # format, the $VAR expansion rules and the add/rm semantics exist ONCE.
 #

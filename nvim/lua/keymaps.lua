@@ -104,8 +104,8 @@ end, { desc = "[P]reamble" })
 
 -- ── Personal directory shortcuts (dirmarks) ───────────────────
 -- `:C` + <space>j are the general front-end; implementation and the full
--- key list live in lua/user/configs/dirmarks.lua. The shell twin is `c`.
-local dirmarks = require("user.configs.dirmarks")
+-- key list live in lua/configs/dirmarks.lua. The shell twin is `c`.
+local dirmarks = require("configs.dirmarks")
 dirmarks.setup()
 
 -- The four single-letter commands that predate dirmarks, kept for muscle
@@ -121,15 +121,15 @@ end
 
 -- ── Spell dictionaries (zg picks config vs noethervim-tex source) ─────────
 -- Implementation, and the spellfile registration, live in
--- lua/user/configs/spell_dict.lua.
-require("user.configs.spell_dict").setup()
+-- lua/configs/spell_dict.lua.
+require("configs.spell_dict").setup()
 
 -- ── Textbook results (definitions/theorems across $TEXTBOOKS) ─────────────
 -- `:Textbook` + <space>e are the front-end; implementation lives in
--- lua/user/configs/textbook.lua. The shell twin is `tb`. Both shell out to
+-- lua/configs/textbook.lua. The shell twin is `tb`. Both shell out to
 -- .eyntka/scripts/results-search.py, which owns the ranking (a port of the
 -- website's command palette) so the two can never disagree.
-local textbook = require("user.configs.textbook")
+local textbook = require("configs.textbook")
 vim.keymap.set("n", "<space>e", function() textbook.pick() end,
 	{ desc = "[e]yntka results (definition/theorem/…)" })
 
@@ -140,13 +140,13 @@ end, { desc = "open snacks dashboard" })
 
 
 -- ── Dashboard tableaux ────────────────────────────────────────────────────
--- Plugin: noethervim-tableaux (dev mode, see lua/user/plugins/tableaux.lua).
+-- Plugin: noethervim-tableaux (dev mode, see lua/plugins/tableaux.lua).
 -- The plugin registers <space>ud / <space>uD itself.
 
 -- ── Overseer (run file + side-panel layout + archived history) ────────────
--- Implementation: lua/user/configs/overseer-{layout,history}.lua
-local overseer_layout  = require("user.configs.overseer-layout")
-local overseer_history = require("user.configs.overseer-history")
+-- Implementation: lua/configs/overseer-{layout,history}.lua
+local overseer_layout  = require("configs.overseer-layout")
+local overseer_history = require("configs.overseer-history")
 vim.keymap.set("n", "<leader>rf",  overseer_layout.run_current_file,
 	{ desc = "Run this [f]ile (+ layout)" })
 vim.keymap.set("n", "<C-w><C-r>",  overseer_layout.toggle,

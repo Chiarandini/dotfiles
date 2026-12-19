@@ -8,7 +8,7 @@ local d = ls.dynamic_node
 local sn = ls.snippet_node
 local fmt = require("luasnip.extras.fmt").fmt
 local fmta = require("luasnip.extras.fmt").fmta
-local helper = require('user.utils.luasnip-helper-func')
+local helper = require('utils.luasnip-helper-func')
 local get_visual = helper.get_visual_node
 local line_begin = require("luasnip.extras.expand_conditions").line_begin
 

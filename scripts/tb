@@ -4,7 +4,7 @@
 #
 # The terminal half of a pair that must never drift:
 #   • shell    `tb`         (this file)
-#   • Neovim   `:Textbook`  (~/.config/nvim/lua/user/configs/textbook.lua)
+#   • Neovim   `:Textbook`  (~/.config/nvim/lua/configs/textbook.lua)
 # Both shell out to $TEXTBOOKS/.eyntka/scripts/results-search.py, which owns the
 # index, the ranking and the "open in Skim" step — so the two front-ends can
 # only differ in their UI, never in what they find or where they land.
