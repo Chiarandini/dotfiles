@@ -1,0 +1,13 @@
+% Homework problems: \begin{problem} counts, \begin{problem}[3.12] uses the book's number
+% class: article
+
+\newcounter{problem}
+\newenvironment{problem}[1][]{%
+	\par\bigskip\noindent
+	\if\relax\detokenize{#1}\relax
+		\refstepcounter{problem}\textbf{Problem \theproblem.}%
+	\else
+		\textbf{Problem #1.}%
+	\fi
+	\ \itshape\ignorespaces
+}{\par}

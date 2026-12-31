@@ -1,33 +1,44 @@
-% EYNTKA series book: title page, contents, index, bibliography
-\providecommand{\documentauthor}{<<author>>}
+% EYNTKA book: series preamble and bibliography; save as $TEXTBOOKS/<topic>/EYNTKA-<topic>.tex
+%
+% The same skeleton as .eyntka/scripts/new-book.sh, which also makes BOOK.md
+% and SESSIONS.md. Use the script for a book that joins the series.
 \documentclass{book}
-\def\title{<<title>>}
-\def\author{\documentauthor}
 
-\input{packages-core}
-\input{packages}
-\input{figures}
-\input{bibliography}
-\input{colours}
-\input{book-format}
-\input{spacing}
-\input{shortcuts}
-\input{commands}
-\input{environments}
-\input{dynkin}
-\input{links}
-\input{misc}
+\def\title{<<title>>}
+\def\author{<<author>>}
+
+\input{../.eyntka/shared_preamble}
+
+% Bibliography: one shared, series-wide, Zotero-backed file for every book.
+% Relative to the book's directory, a sibling of .eyntka/; never absolute.
+\addbibresource{../.eyntka/series.bib}
+
+% Book-specific commands (operators, macros not in the shared set):
+% \newcommand{\foo}{\bar}
+
+\makeindex
 
 \begin{document}
+
+% \frontmatter comes first: it switches page numbers to roman.
+\frontmatter
 \maketitle
 \tableofcontents
-\newpage
+
+\chapter*{Introduction}\label{cha:introduction}
+\addcontentsline{toc}{chapter}{Introduction}
 
 <<cursor>>
 
-\newpage
-\printindex
+\section*{Omitted Material}
 
-\newpage
-\printbibliography
+\mainmatter
+
+% Chapters live inline in this file.
+% \chapter{First Chapter}\label{cha:firstChapter}
+
+\backmatter
+\printindex
+\printbibliography[heading=bibintoc]
+
 \end{document}

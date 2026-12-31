@@ -1,0 +1,22 @@
+% Novel: story.cls with chapters, a title page and a contents list
+%! TEX program = lualatex
+\documentclass[book]{story}
+% [book] indents paragraphs and leaves no gaps, as in print.
+% [book,draft] also shows every \note{...}
+
+\input{story-chapters}
+
+\title{<<title>>}
+\author{<<author>>}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+\chapter{<<chapter>>}
+
+<<cursor>>
+
+\fin
+
+\end{document}

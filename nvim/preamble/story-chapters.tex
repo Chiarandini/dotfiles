@@ -1,0 +1,35 @@
+% Chapters, a title page and a contents list for story.cls, which has none
+% class: story
+
+\makeatletter
+\newcounter{chapter}
+% #1 is the number line, empty for \chapter*; #2 the contents entry; #3 the title
+\newcommand\story@chapterhead[3]{%
+	\clearpage
+	\addcontentsline{toc}{section}{#2}%
+	\vspace*{5\baselineskip}%
+	{\centering #1{\LARGE #3\par}}%
+	\vspace{3\baselineskip}%
+	\@afterindentfalse\@afterheading}
+
+% \chapter{Title} is numbered; \chapter*{Prologue} is not. Both are in the contents.
+\NewDocumentCommand\chapter{s m}{%
+	\IfBooleanTF{#1}
+		{\story@chapterhead{}{#2}{#2}}
+		{\refstepcounter{chapter}%
+		 \story@chapterhead{{\large\scshape Chapter \thechapter\par}\medskip}{\protect\numberline{\thechapter}#2}{#2}}}
+
+\renewcommand\maketitle{%
+	\begin{titlepage}
+		\centering
+		\vspace*{0.25\textheight}
+		{\Huge\@title\par}
+		\vspace{2\baselineskip}
+		{\Large\scshape\@author\par}
+	\end{titlepage}}
+
+\renewcommand\tableofcontents{%
+	\clearpage
+	{\centering\LARGE Contents\par}\bigskip
+	\@starttoc{toc}}
+\makeatother
