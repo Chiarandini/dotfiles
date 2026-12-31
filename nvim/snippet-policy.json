@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "migrated": [
+"sha256:015c15e5eecc77274f9a2aee41bf92af554fa393fd3e4e2c152d7aae17a90456",
+"sha256:245531f8e94ea1b9a938432616ea6c1ac6e40e66d8f3c4266bb679a2386f2ba6"
+  ],
+  "records": [
+{"collection":"NoetherVim-tex/acronyms","ft":"tex","state":"on"},
+{"collection":"NoetherVim-tex/conventions","ft":"tex","state":"on"}
+  ]
+}
