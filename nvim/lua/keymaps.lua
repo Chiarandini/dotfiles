@@ -181,3 +181,9 @@ vim.api.nvim_create_autocmd("User", {
 if package.loaded["overseer"] then
 	vim.schedule(rebind_overseer_keys)
 end
+
+-- ── <C-w>s: statusline toggles (personal) ─────────────────────────────────
+-- NoetherVim has these on <C-w>B, so that <C-w>s splits without a wait.
+for _, k in ipairs({ "g", "l", "f", "P", "p", "<C-p>", "<C-s>" }) do
+	vim.keymap.set("n", "<C-w>s" .. k, "<C-w>B" .. k, { remap = true, desc = "statusline (<C-w>B" .. k .. ")" })
+end
