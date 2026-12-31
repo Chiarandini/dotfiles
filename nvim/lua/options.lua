@@ -3,6 +3,8 @@
 require('vim._core.ui2').enable()
 require("configs.diagnostic_leak")
 -- Personal option overrides moved from NoetherVim core.
+-- With ui2, 'autochdir' needs Neovim 0.13+: on 0.12 it breaks :write at
+-- random ("E212: ... illegal byte sequence"), neovim/neovim#41432.
 vim.o.autochdir     = true   -- default: false
 vim.o.sidescrolloff = 36     -- default: 8
 vim.o.scroll        = 16     -- default: removed (vim default: half window height)
