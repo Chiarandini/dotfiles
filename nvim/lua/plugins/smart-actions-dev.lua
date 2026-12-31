@@ -132,29 +132,24 @@ local function show_status()
 	end))
 end
 
--- Take over the NoetherVim Busy statusline slot while a request is in
--- flight: recolour it, label it "ai", and wire a click to the status
--- popup. Registered at spec-import time rather than inside `config` so it
--- survives even if `config` is later replaced; the override function
--- itself guards against smart_actions not being loaded yet.
-pcall(function()
-	local sl = require("noethervim.statusline")
-	if not sl.register_busy_override then return end
-	sl.register_busy_override(function()
-		local ok, status = pcall(require, "smart_actions.status")
-		if not ok then return nil end
-		local rec = status.current()
-		if not rec then return nil end
-		local palette = require("noethervim.theme").palette()
-		return {
-			label    = rec.state == "pending" and "ai…" or "ai",
-			hl       = { fg = palette.purple or "#c678dd", bold = true },
-			on_click = show_status,
-		}
-	end)
-end)
+-- What NoetherVim's busy slot shows while a request is in flight: an "ai"
+-- label in its own colour, and the status popup on a click. Nil hands the
+-- slot back to whatever else is busy.
+local function busy()
+	-- Asked on every redraw, so it must not be what loads the plugin.
+	local status = package.loaded["smart_actions.status"]
+	local rec = status and status.current()
+	if not rec then return nil end
+	local palette = require("noethervim.theme").palette()
+	return {
+		label = rec.state == "pending" and "ai…" or "ai",
+		hl    = { fg = palette.purple or "#c678dd", bold = true },
+		click = show_status,
+	}
+end
 
 return {
+	{ "NoetherVim", optional = true, opts = { busy = { ["smart-actions"] = busy } } },
 	{
 		"Chiarandini/smart-actions.nvim",
 		dev = vim.g.noethervim_dev ~= nil,
