@@ -10,43 +10,8 @@
 
 local M = {}
 
--- The per-language run table lives in noethervim.run; run_current_file
--- reads it there so this config, <leader>rp and :RunCode cannot disagree.
-
-local general_managers = { "mise", "asdf" }
-local lang_managers = {
-	python3 = { "pyenv" },
-	python  = { "pyenv" },
-	ruby    = { "rbenv" },
-	node    = { "nodenv" },
-	go      = { "goenv" },
-}
-
-local function try_manager(manager, bin, dir)
-	if vim.fn.executable(manager) ~= 1 then return nil end
-	local result = vim.system({ manager, "which", bin }, { cwd = dir, text = true }):wait()
-	if result.code == 0 and result.stdout ~= "" then
-		return vim.trim(result.stdout)
-	end
-	return nil
-end
-
-local function resolve_runner(cmd, dir)
-	local bin  = cmd:match("^(%S+)")
-	local rest = cmd:sub(#bin + 1)
-	for _, manager in ipairs(general_managers) do
-		local resolved = try_manager(manager, bin, dir)
-		if resolved then return resolved .. rest end
-	end
-	local specific = lang_managers[bin]
-	if specific then
-		for _, manager in ipairs(specific) do
-			local resolved = try_manager(manager, bin, dir)
-			if resolved then return resolved .. rest end
-		end
-	end
-	return cmd
-end
+-- What each language runs is NoetherVim's to say (noethervim.run), so that
+-- this config, <leader>rp and :RunCode cannot disagree.
 
 local function find_panel_win()
 	for _, w in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
@@ -205,9 +170,8 @@ end
 --- Run the current file, or the project around it, in the archived layout.
 ---
 --- What each language runs comes from `noethervim.run`, so this stays in
---- step with <leader>rp and :RunCode instead of keeping a fourth copy of the
---- table. Only the interpreter forms get the version-manager pass; a build
---- tool invoked through its own project resolves itself.
+--- step with <leader>rp and :RunCode. It finds the project's interpreter, and
+--- the version manager's, itself.
 ---@param kind? "file"|"project"
 function M.run_current_file(kind)
 	kind = kind or "file"
@@ -216,12 +180,6 @@ function M.run_current_file(kind)
 	if not cmd or not dir then
 		vim.notify(("No %s runner for filetype: %s"):format(kind, vim.bo.filetype), vim.log.levels.WARN)
 		return
-	end
-
-	local spec = run.languages[vim.bo.filetype] or {}
-	if type(spec[kind]) == "string" then
-		local bin = cmd:match("^(%S+)")
-		cmd = resolve_runner(bin, dir) .. cmd:sub(#bin + 1)
 	end
 
 	local name = vim.fn.fnamemodify(kind == "project" and dir or vim.fn.expand("%:p"), ":t")
